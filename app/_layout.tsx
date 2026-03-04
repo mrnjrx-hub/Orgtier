@@ -1,9 +1,36 @@
-import { Stack } from "expo-router";
+import { Stack } from 'expo-router';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { DrawerProvider } from '@/contexts/DrawerContext';
+import { AppProvider } from '@/contexts/AppContext';
+import Drawer from '@/components/Drawer';
 
 export default function RootLayout() {
   return (
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-    </Stack>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <LanguageProvider>
+          <AppProvider>
+            <DrawerProvider>
+              <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="dashboard" />
+                <Stack.Screen name="goals/index" />
+                <Stack.Screen name="goals/[id]" />
+                <Stack.Screen name="goals/new" />
+                <Stack.Screen name="activities/index" />
+                <Stack.Screen name="activities/[id]" />
+                <Stack.Screen name="activities/new" />
+                <Stack.Screen name="procurement" />
+                <Stack.Screen name="analytics" />
+                <Stack.Screen name="admin" />
+              </Stack>
+              <Drawer />
+            </DrawerProvider>
+          </AppProvider>
+        </LanguageProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
