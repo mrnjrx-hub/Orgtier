@@ -27,6 +27,8 @@ export default function RootLayout() {
                 <Stack.Screen name="procurement/[id]" />
                 <Stack.Screen name="procurement/new" />
                 <Stack.Screen name="analytics" />
+                <Stack.Screen name="gantt" />
+                <Stack.Screen name="reports" />
                 <Stack.Screen name="admin" />
               </Stack>
               <Drawer />

@@ -19,7 +19,7 @@ import { useApp } from '@/contexts/AppContext';
 const DRAWER_WIDTH = 280;
 
 interface NavItem {
-  labelKey: 'nav_dashboard' | 'nav_goals' | 'nav_activities' | 'nav_procurement' | 'nav_analytics' | 'nav_administration';
+  labelKey: 'nav_dashboard' | 'nav_goals' | 'nav_activities' | 'nav_procurement' | 'nav_analytics' | 'nav_gantt' | 'nav_reports' | 'nav_administration';
   icon: keyof typeof Ionicons.glyphMap;
   route: string;
 }
@@ -30,6 +30,8 @@ const NAV_ITEMS: NavItem[] = [
   { labelKey: 'nav_activities', icon: 'layers-outline', route: '/activities' },
   { labelKey: 'nav_procurement', icon: 'cart-outline', route: '/procurement' },
   { labelKey: 'nav_analytics', icon: 'bar-chart-outline', route: '/analytics' },
+  { labelKey: 'nav_gantt', icon: 'git-merge-outline', route: '/gantt' },
+  { labelKey: 'nav_reports', icon: 'document-text-outline', route: '/reports' },
   { labelKey: 'nav_administration', icon: 'settings-outline', route: '/admin' },
 ];
 

@@ -3,7 +3,7 @@ import { Language } from './types';
 type TranslationKey =
   // Navigation
   | 'nav_dashboard' | 'nav_goals' | 'nav_activities' | 'nav_procurement'
-  | 'nav_analytics' | 'nav_administration'
+  | 'nav_analytics' | 'nav_administration' | 'nav_gantt' | 'nav_reports'
   // Common
   | 'add' | 'edit' | 'delete' | 'save' | 'cancel' | 'close' | 'confirm'
   | 'back' | 'search' | 'filter' | 'loading' | 'empty' | 'error'
@@ -41,6 +41,10 @@ type TranslationKey =
   | 'analytics_title' | 'analytics_total_goals' | 'analytics_active_goals'
   | 'analytics_total_activities' | 'analytics_total_distance' | 'analytics_total_cost'
   | 'analytics_by_status' | 'analytics_by_priority' | 'analytics_overview'
+  | 'analytics_completion_rate' | 'analytics_avg'
+  | 'analytics_task_completion' | 'analytics_budget_comparison'
+  | 'analytics_price_trends' | 'analytics_price_trend_note'
+  | 'analytics_goals_breakdown'
   // Dashboard
   | 'dashboard_title' | 'dashboard_welcome' | 'dashboard_quick_stats'
   | 'dashboard_recent_goals' | 'dashboard_recent_activities' | 'dashboard_overview'
@@ -67,7 +71,25 @@ type TranslationKey =
   // Travel cost
   | 'travel_rate_label' | 'travel_cost_formula' | 'km_unit'
   // Goal analytics widget
-  | 'goal_analytics_total_distance' | 'goal_analytics_total_cost' | 'goal_analytics_activities';
+  | 'goal_analytics_total_distance' | 'goal_analytics_total_cost' | 'goal_analytics_activities'
+  // Gantt Chart (Phase 5)
+  | 'gantt_title' | 'gantt_subtitle' | 'gantt_empty' | 'gantt_empty_hint' | 'gantt_items'
+  // Report Builder (Phase 5)
+  | 'report_builder_title' | 'report_builder_subtitle'
+  | 'report_title' | 'report_scope' | 'report_scope_all'
+  | 'report_filters' | 'report_filter_goal' | 'report_filter_category' | 'report_filter_period'
+  | 'report_columns' | 'report_columns_hint' | 'report_columns_count'
+  | 'report_col_id' | 'report_col_title' | 'report_col_status' | 'report_col_priority'
+  | 'report_col_start_date' | 'report_col_end_date' | 'report_col_deadline'
+  | 'report_col_assignee' | 'report_col_category' | 'report_col_cost'
+  | 'report_col_location' | 'report_col_distance' | 'report_col_quantity' | 'report_col_supplier'
+  | 'report_format' | 'report_orientation' | 'report_portrait' | 'report_landscape'
+  | 'report_generate' | 'report_generating' | 'report_generated' | 'report_records'
+  | 'report_generated_on_device' | 'report_share_title'
+  | 'report_no_data_title' | 'report_no_data_message'
+  | 'report_success_title' | 'report_success_message' | 'report_generation_error'
+  | 'report_preview_info' | 'report_from' | 'report_to'
+  | 'report_last_30_days' | 'report_last_90_days';
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -78,6 +100,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     nav_procurement: 'Procurement',
     nav_analytics: 'Analytics',
     nav_administration: 'Administration',
+    nav_gantt: 'Gantt Chart',
+    nav_reports: 'Report Builder',
     // Common
     add: 'Add',
     edit: 'Edit',
@@ -190,6 +214,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     analytics_by_status: 'Goals by Status',
     analytics_by_priority: 'Activities by Priority',
     analytics_overview: 'Overview',
+    analytics_completion_rate: 'completion rate',
+    analytics_avg: 'Avg',
+    analytics_task_completion: 'Task Completion',
+    analytics_budget_comparison: 'Estimated vs Actual Budget',
+    analytics_price_trends: 'Price Trends by Product',
+    analytics_price_trend_note: 'Red bars indicate products above estimated price. Teal bars are within budget.',
+    analytics_goals_breakdown: 'Goals Breakdown',
     // Dashboard
     dashboard_title: 'Focus Dashboard',
     dashboard_welcome: 'Welcome to OrgTier',
@@ -262,6 +293,59 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     goal_analytics_total_distance: 'Total Distance',
     goal_analytics_total_cost: 'Estimated Travel Cost',
     goal_analytics_activities: 'Total Activities',
+    // Gantt Chart (Phase 5)
+    gantt_title: 'Gantt Chart',
+    gantt_subtitle: 'Timeline View',
+    gantt_empty: 'No Timeline Data',
+    gantt_empty_hint: 'Add goals and activities with dates to see the timeline.',
+    gantt_items: 'Items',
+    // Report Builder (Phase 5)
+    report_builder_title: 'Report Builder',
+    report_builder_subtitle: 'Export & Share',
+    report_title: 'Report',
+    report_scope: 'Data Scope',
+    report_scope_all: 'All Data',
+    report_filters: 'Filters',
+    report_filter_goal: 'Strategic Goal',
+    report_filter_category: 'Category',
+    report_filter_period: 'Date Period',
+    report_columns: 'Columns',
+    report_columns_hint: 'Select which fields to include in your report.',
+    report_columns_count: 'columns',
+    report_col_id: 'ID',
+    report_col_title: 'Title',
+    report_col_status: 'Status',
+    report_col_priority: 'Priority',
+    report_col_start_date: 'Start Date',
+    report_col_end_date: 'End Date',
+    report_col_deadline: 'Deadline',
+    report_col_assignee: 'Assignee',
+    report_col_category: 'Category',
+    report_col_cost: 'Cost',
+    report_col_location: 'Location',
+    report_col_distance: 'Distance',
+    report_col_quantity: 'Quantity',
+    report_col_supplier: 'Supplier',
+    report_format: 'Format & Layout',
+    report_orientation: 'Orientation',
+    report_portrait: 'Portrait',
+    report_landscape: 'Landscape',
+    report_generate: 'Generate Report',
+    report_generating: 'Generating...',
+    report_generated: 'Generated',
+    report_records: 'records',
+    report_generated_on_device: 'Generated on-device',
+    report_share_title: 'Share OrgTier Report',
+    report_no_data_title: 'No Data',
+    report_no_data_message: 'No records found matching your filters. Try adjusting the scope or filters.',
+    report_success_title: 'Report Ready',
+    report_success_message: 'Your report has been generated and shared.',
+    report_generation_error: 'Failed to generate report. Please try again.',
+    report_preview_info: 'Report Preview',
+    report_from: 'From',
+    report_to: 'To',
+    report_last_30_days: 'Last 30 Days',
+    report_last_90_days: 'Last 90 Days',
   },
   fr: {
     // Navigation
@@ -271,6 +355,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     nav_procurement: 'Approvisionnement',
     nav_analytics: 'Analytique',
     nav_administration: 'Administration',
+    nav_gantt: 'Diagramme de Gantt',
+    nav_reports: 'Générateur de Rapports',
     // Common
     add: 'Ajouter',
     edit: 'Modifier',
@@ -383,6 +469,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     analytics_by_status: 'Objectifs par Statut',
     analytics_by_priority: 'Activités par Priorité',
     analytics_overview: 'Vue d\'Ensemble',
+    analytics_completion_rate: 'taux d\'achèvement',
+    analytics_avg: 'Moy.',
+    analytics_task_completion: 'Achèvement des Tâches',
+    analytics_budget_comparison: 'Budget Estimé vs Réel',
+    analytics_price_trends: 'Tendances de Prix par Produit',
+    analytics_price_trend_note: 'Les barres rouges indiquent les produits au-dessus du prix estimé. Les barres vertes sont dans le budget.',
+    analytics_goals_breakdown: 'Détail des Objectifs',
     // Dashboard
     dashboard_title: 'Tableau de Bord',
     dashboard_welcome: 'Bienvenue sur OrgTier',
@@ -455,6 +548,59 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     goal_analytics_total_distance: 'Distance Totale',
     goal_analytics_total_cost: 'Coût de Déplacement Estimé',
     goal_analytics_activities: 'Total Activités',
+    // Gantt Chart (Phase 5)
+    gantt_title: 'Diagramme de Gantt',
+    gantt_subtitle: 'Vue Chronologique',
+    gantt_empty: 'Aucune Donnée Chronologique',
+    gantt_empty_hint: 'Ajoutez des objectifs et activités avec des dates pour voir la chronologie.',
+    gantt_items: 'Éléments',
+    // Report Builder (Phase 5)
+    report_builder_title: 'Générateur de Rapports',
+    report_builder_subtitle: 'Exporter & Partager',
+    report_title: 'Rapport',
+    report_scope: 'Portée des Données',
+    report_scope_all: 'Toutes les Données',
+    report_filters: 'Filtres',
+    report_filter_goal: 'Objectif Stratégique',
+    report_filter_category: 'Catégorie',
+    report_filter_period: 'Période',
+    report_columns: 'Colonnes',
+    report_columns_hint: 'Sélectionnez les champs à inclure dans votre rapport.',
+    report_columns_count: 'colonnes',
+    report_col_id: 'ID',
+    report_col_title: 'Titre',
+    report_col_status: 'Statut',
+    report_col_priority: 'Priorité',
+    report_col_start_date: 'Date de Début',
+    report_col_end_date: 'Date de Fin',
+    report_col_deadline: 'Échéance',
+    report_col_assignee: 'Responsable',
+    report_col_category: 'Catégorie',
+    report_col_cost: 'Coût',
+    report_col_location: 'Lieu',
+    report_col_distance: 'Distance',
+    report_col_quantity: 'Quantité',
+    report_col_supplier: 'Fournisseur',
+    report_format: 'Format & Disposition',
+    report_orientation: 'Orientation',
+    report_portrait: 'Portrait',
+    report_landscape: 'Paysage',
+    report_generate: 'Générer le Rapport',
+    report_generating: 'Génération...',
+    report_generated: 'Généré',
+    report_records: 'enregistrements',
+    report_generated_on_device: 'Généré sur l\'appareil',
+    report_share_title: 'Partager le Rapport OrgTier',
+    report_no_data_title: 'Aucune Donnée',
+    report_no_data_message: 'Aucun enregistrement trouvé. Essayez d\'ajuster les filtres.',
+    report_success_title: 'Rapport Prêt',
+    report_success_message: 'Votre rapport a été généré et partagé.',
+    report_generation_error: 'Échec de la génération du rapport. Réessayez.',
+    report_preview_info: 'Aperçu du Rapport',
+    report_from: 'Du',
+    report_to: 'Au',
+    report_last_30_days: '30 Derniers Jours',
+    report_last_90_days: '90 Derniers Jours',
   },
   mg: {
     // Navigation
@@ -464,6 +610,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     nav_procurement: 'Fividianana',
     nav_analytics: 'Fanadihadiana',
     nav_administration: 'Fitantanana',
+    nav_gantt: 'Kisarisary Gantt',
+    nav_reports: 'Mpanao Tatitra',
     // Common
     add: 'Manampy',
     edit: 'Hanova',
@@ -576,6 +724,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     analytics_by_status: 'Tanjona araka ny Toetry',
     analytics_by_priority: 'Hetsika araka ny Laharam-pahamehana',
     analytics_overview: 'Fijery Ankapobeny',
+    analytics_completion_rate: 'taha-pahatanterahana',
+    analytics_avg: 'Sar.',
+    analytics_task_completion: 'Fahatanterahan\'ny Andraikitra',
+    analytics_budget_comparison: 'Tetibola Voakarina vs Tena Izy',
+    analytics_price_trends: 'Fironana Vidiny isan-Vokatra',
+    analytics_price_trend_note: 'Ny tsipika mena dia vokatra mihoatra ny vidiny voakarina. Ny maitso dia ao anatin\'ny tetibola.',
+    analytics_goals_breakdown: 'Antsipirihan\'ny Tanjona',
     // Dashboard
     dashboard_title: 'Fototry ny Asa',
     dashboard_welcome: 'Tongasoa ao OrgTier',
@@ -648,6 +803,59 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     goal_analytics_total_distance: 'Lavitra Rehetra',
     goal_analytics_total_cost: 'Vidim-pifamoivoizana',
     goal_analytics_activities: 'Hetsika Rehetra',
+    // Gantt Chart (Phase 5)
+    gantt_title: 'Kisarisary Gantt',
+    gantt_subtitle: 'Fijery Kronolojika',
+    gantt_empty: 'Tsy Misy Angona Kronolojika',
+    gantt_empty_hint: 'Ampio tanjona sy hetsika miaraka amin\'ny daty hahitana ny kronolojia.',
+    gantt_items: 'Singa',
+    // Report Builder (Phase 5)
+    report_builder_title: 'Mpanao Tatitra',
+    report_builder_subtitle: 'Havoaka & Hizara',
+    report_title: 'Tatitra',
+    report_scope: 'Sahan\'ny Angona',
+    report_scope_all: 'Angona Rehetra',
+    report_filters: 'Sivana',
+    report_filter_goal: 'Tanjona Stratejika',
+    report_filter_category: 'Sokajy',
+    report_filter_period: 'Vanim-potoana',
+    report_columns: 'Tsanganana',
+    report_columns_hint: 'Safidio ny saha ampidirina ao amin\'ny tatitra.',
+    report_columns_count: 'tsanganana',
+    report_col_id: 'ID',
+    report_col_title: 'Lohateny',
+    report_col_status: 'Toetry',
+    report_col_priority: 'Laharam-pahamehana',
+    report_col_start_date: 'Daty Fanombohana',
+    report_col_end_date: 'Daty Famaranana',
+    report_col_deadline: 'Fe-potoana',
+    report_col_assignee: 'Tompon\'andraikitra',
+    report_col_category: 'Sokajy',
+    report_col_cost: 'Vidiny',
+    report_col_location: 'Toerana',
+    report_col_distance: 'Lavitra',
+    report_col_quantity: 'Habetsahana',
+    report_col_supplier: 'Mpamatsy',
+    report_format: 'Endrika & Fandaharana',
+    report_orientation: 'Fitodiahana',
+    report_portrait: 'Mitsangana',
+    report_landscape: 'Mandry',
+    report_generate: 'Mamorona Tatitra',
+    report_generating: 'Mamorona...',
+    report_generated: 'Vita',
+    report_records: 'firaketana',
+    report_generated_on_device: 'Vita tao amin\'ny fitaovana',
+    report_share_title: 'Hizara Tatitra OrgTier',
+    report_no_data_title: 'Tsy Misy Angona',
+    report_no_data_message: 'Tsy misy firaketana hita. Andramo amboarina ny sivana.',
+    report_success_title: 'Tatitra Vonona',
+    report_success_message: 'Ny tatitra dia vita sy nozaraina.',
+    report_generation_error: 'Tsy nahomby ny famoronana tatitra. Andramo indray.',
+    report_preview_info: 'Fijery Mialoha ny Tatitra',
+    report_from: 'Hatramin\'ny',
+    report_to: 'Hatramin\'ny',
+    report_last_30_days: '30 Andro Farany',
+    report_last_90_days: '90 Andro Farany',
   },
 };
 
