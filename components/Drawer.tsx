@@ -36,7 +36,7 @@ const NAV_ITEMS: NavItem[] = [
 export default function Drawer() {
   const { isOpen, closeDrawer } = useDrawer();
   const { t, language, setLanguage } = useLanguage();
-  const { goals, activities } = useApp();
+  const { goals, activities, tasks } = useApp();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
 
@@ -121,6 +121,11 @@ export default function Drawer() {
           <View style={styles.statItem}>
             <Text style={styles.statNum}>{activities.length}</Text>
             <Text style={styles.statLabel}>{t('nav_activities')}</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statNum}>{tasks.length}</Text>
+            <Text style={styles.statLabel}>{t('tasks_title')}</Text>
           </View>
         </View>
 

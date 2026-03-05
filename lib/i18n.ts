@@ -8,9 +8,11 @@ type TranslationKey =
   | 'add' | 'edit' | 'delete' | 'save' | 'cancel' | 'close' | 'confirm'
   | 'back' | 'search' | 'filter' | 'loading' | 'empty' | 'error'
   | 'yes' | 'no' | 'ok' | 'required_field' | 'select_option'
+  | 'see_all' | 'today' | 'hours_short' | 'no_items'
   // Status
   | 'status_planned' | 'status_in_progress' | 'status_achieved' | 'status_on_hold'
   | 'status_completed' | 'status_cancelled' | 'status_pending'
+  | 'status_todo' | 'status_done'
   // Priority
   | 'priority_low' | 'priority_medium' | 'priority_high' | 'priority_critical'
   // Goals
@@ -25,6 +27,16 @@ type TranslationKey =
   | 'activity_distance' | 'activity_observations' | 'activity_start_date'
   | 'activity_end_date' | 'activity_travel_cost' | 'activity_delete_confirm'
   | 'activity_linked_goal' | 'activity_no_goal'
+  // Tasks (Phase 3)
+  | 'tasks_title' | 'tasks_empty' | 'task_new' | 'task_edit' | 'task_delete'
+  | 'task_title' | 'task_description' | 'task_status' | 'task_priority'
+  | 'task_assignee' | 'task_deadline' | 'task_expected_results'
+  | 'task_qualitative_observations' | 'task_time_spent' | 'task_add_subtask'
+  | 'task_delete_confirm' | 'task_parent' | 'task_subtasks'
+  // Focus Dashboard (Phase 3)
+  | 'focus_title' | 'focus_today_tasks' | 'focus_high_priority'
+  | 'focus_urgent_deadlines' | 'focus_completed_today' | 'focus_pending_today'
+  | 'focus_no_tasks' | 'focus_overdue' | 'focus_due_today'
   // Analytics
   | 'analytics_title' | 'analytics_total_goals' | 'analytics_active_goals'
   | 'analytics_total_activities' | 'analytics_total_distance' | 'analytics_total_cost'
@@ -38,8 +50,20 @@ type TranslationKey =
   | 'admin_import_success' | 'admin_import_error' | 'admin_export_success'
   | 'admin_language' | 'admin_travel_rate' | 'admin_currency'
   | 'admin_settings' | 'admin_data_management' | 'admin_import_instructions'
-  // Procurement
+  // Procurement (Phase 4)
   | 'procurement_title' | 'procurement_empty' | 'procurement_coming_soon'
+  | 'procurement_products' | 'procurement_suppliers' | 'procurement_budget'
+  | 'product_new' | 'product_edit' | 'product_delete' | 'product_delete_confirm'
+  | 'product_name' | 'product_description' | 'product_category'
+  | 'product_technical_specs' | 'product_estimated_price' | 'product_quantity'
+  | 'category_materials' | 'category_equipment' | 'category_services'
+  | 'supplier_new' | 'supplier_edit' | 'supplier_delete' | 'supplier_delete_confirm'
+  | 'supplier_name' | 'supplier_contact' | 'supplier_phone' | 'supplier_email'
+  | 'supplier_address' | 'supplier_identified_price' | 'supplier_rank'
+  | 'procurement_estimated_total' | 'procurement_identified_total'
+  | 'procurement_budget_overview' | 'procurement_under_budget' | 'procurement_over_budget'
+  | 'procurement_no_suppliers' | 'procurement_add_supplier'
+  | 'procurement_best_price' | 'procurement_price_comparison'
   // Travel cost
   | 'travel_rate_label' | 'travel_cost_formula' | 'km_unit'
   // Goal analytics widget
@@ -73,6 +97,10 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     ok: 'OK',
     required_field: 'This field is required',
     select_option: 'Select an option',
+    see_all: 'See all',
+    today: 'Today',
+    hours_short: 'h',
+    no_items: 'No items',
     // Status
     status_planned: 'Planned',
     status_in_progress: 'In Progress',
@@ -81,6 +109,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     status_completed: 'Completed',
     status_cancelled: 'Cancelled',
     status_pending: 'Pending',
+    status_todo: 'To Do',
+    status_done: 'Done',
     // Priority
     priority_low: 'Low',
     priority_medium: 'Medium',
@@ -121,6 +151,35 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     activity_delete_confirm: 'Delete this activity?',
     activity_linked_goal: 'Linked to Goal',
     activity_no_goal: 'No Goal',
+    // Tasks (Phase 3)
+    tasks_title: 'Tasks',
+    tasks_empty: 'No tasks yet. Add your first task.',
+    task_new: 'New Task',
+    task_edit: 'Edit Task',
+    task_delete: 'Delete Task',
+    task_title: 'Task Title',
+    task_description: 'Description',
+    task_status: 'Status',
+    task_priority: 'Priority',
+    task_assignee: 'Assignee',
+    task_deadline: 'Deadline',
+    task_expected_results: 'Expected Results',
+    task_qualitative_observations: 'Qualitative Observations',
+    task_time_spent: 'Time Spent (hours)',
+    task_add_subtask: 'Add Subtask',
+    task_delete_confirm: 'Delete this task and all its subtasks?',
+    task_parent: 'Parent Task',
+    task_subtasks: 'Subtasks',
+    // Focus Dashboard (Phase 3)
+    focus_title: 'Focus Dashboard',
+    focus_today_tasks: 'Due Today',
+    focus_high_priority: 'High Priority',
+    focus_urgent_deadlines: 'Urgent Deadlines',
+    focus_completed_today: 'Completed',
+    focus_pending_today: 'Pending',
+    focus_no_tasks: 'No focus tasks. Enjoy your day!',
+    focus_overdue: 'Overdue',
+    focus_due_today: 'Due Today',
     // Analytics
     analytics_title: 'Analytics',
     analytics_total_goals: 'Total Goals',
@@ -155,10 +214,46 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     admin_settings: 'Settings',
     admin_data_management: 'Data Management',
     admin_import_instructions: 'Copy and paste the JSON content from your backup file',
-    // Procurement
+    // Procurement (Phase 4)
     procurement_title: 'Procurement',
     procurement_empty: 'No procurement items yet.',
     procurement_coming_soon: 'Procurement module — coming in Phase 3',
+    procurement_products: 'Products',
+    procurement_suppliers: 'Suppliers',
+    procurement_budget: 'Budget',
+    product_new: 'New Product',
+    product_edit: 'Edit Product',
+    product_delete: 'Delete Product',
+    product_delete_confirm: 'Delete this product and all its suppliers?',
+    product_name: 'Product Name',
+    product_description: 'Description',
+    product_category: 'Category',
+    product_technical_specs: 'Technical Specifications',
+    product_estimated_price: 'Estimated Unit Price',
+    product_quantity: 'Quantity',
+    category_materials: 'Materials',
+    category_equipment: 'Equipment',
+    category_services: 'Services',
+    supplier_new: 'New Supplier',
+    supplier_edit: 'Edit Supplier',
+    supplier_delete: 'Delete Supplier',
+    supplier_delete_confirm: 'Delete this supplier?',
+    supplier_name: 'Supplier Name',
+    supplier_contact: 'Contact Person',
+    supplier_phone: 'Phone',
+    supplier_email: 'Email',
+    supplier_address: 'Address',
+    supplier_identified_price: 'Identified Unit Price',
+    supplier_rank: 'Rank',
+    procurement_estimated_total: 'Estimated Budget',
+    procurement_identified_total: 'Identified Spending',
+    procurement_budget_overview: 'Budget Overview',
+    procurement_under_budget: 'Under Budget',
+    procurement_over_budget: 'Over Budget',
+    procurement_no_suppliers: 'No suppliers linked yet.',
+    procurement_add_supplier: 'Add Supplier',
+    procurement_best_price: 'Best Price',
+    procurement_price_comparison: 'Price Comparison',
     // Travel cost
     travel_rate_label: 'Rate per km',
     travel_cost_formula: 'Distance × Rate',
@@ -195,6 +290,10 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     ok: 'OK',
     required_field: 'Ce champ est obligatoire',
     select_option: 'Sélectionner une option',
+    see_all: 'Voir tout',
+    today: 'Aujourd\'hui',
+    hours_short: 'h',
+    no_items: 'Aucun élément',
     // Status
     status_planned: 'Planifié',
     status_in_progress: 'En cours',
@@ -203,6 +302,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     status_completed: 'Terminé',
     status_cancelled: 'Annulé',
     status_pending: 'En attente',
+    status_todo: 'À faire',
+    status_done: 'Fait',
     // Priority
     priority_low: 'Faible',
     priority_medium: 'Moyen',
@@ -243,6 +344,35 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     activity_delete_confirm: 'Supprimer cette activité?',
     activity_linked_goal: 'Lié à l\'Objectif',
     activity_no_goal: 'Sans Objectif',
+    // Tasks (Phase 3)
+    tasks_title: 'Tâches',
+    tasks_empty: 'Aucune tâche. Ajoutez votre première tâche.',
+    task_new: 'Nouvelle Tâche',
+    task_edit: 'Modifier la Tâche',
+    task_delete: 'Supprimer la Tâche',
+    task_title: 'Titre de la Tâche',
+    task_description: 'Description',
+    task_status: 'Statut',
+    task_priority: 'Priorité',
+    task_assignee: 'Responsable',
+    task_deadline: 'Échéance',
+    task_expected_results: 'Résultats Attendus',
+    task_qualitative_observations: 'Observations Qualitatives',
+    task_time_spent: 'Temps Passé (heures)',
+    task_add_subtask: 'Ajouter une Sous-tâche',
+    task_delete_confirm: 'Supprimer cette tâche et toutes ses sous-tâches?',
+    task_parent: 'Tâche Parente',
+    task_subtasks: 'Sous-tâches',
+    // Focus Dashboard (Phase 3)
+    focus_title: 'Tableau de Bord Focus',
+    focus_today_tasks: 'Échéance Aujourd\'hui',
+    focus_high_priority: 'Haute Priorité',
+    focus_urgent_deadlines: 'Échéances Urgentes',
+    focus_completed_today: 'Terminées',
+    focus_pending_today: 'En attente',
+    focus_no_tasks: 'Pas de tâches prioritaires. Profitez de votre journée!',
+    focus_overdue: 'En retard',
+    focus_due_today: 'Échéance aujourd\'hui',
     // Analytics
     analytics_title: 'Analytique',
     analytics_total_goals: 'Total Objectifs',
@@ -277,10 +407,46 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     admin_settings: 'Paramètres',
     admin_data_management: 'Gestion des Données',
     admin_import_instructions: 'Copiez et collez le contenu JSON de votre fichier de sauvegarde',
-    // Procurement
+    // Procurement (Phase 4)
     procurement_title: 'Approvisionnement',
     procurement_empty: 'Aucun article d\'approvisionnement.',
     procurement_coming_soon: 'Module d\'approvisionnement — disponible en Phase 3',
+    procurement_products: 'Produits',
+    procurement_suppliers: 'Fournisseurs',
+    procurement_budget: 'Budget',
+    product_new: 'Nouveau Produit',
+    product_edit: 'Modifier le Produit',
+    product_delete: 'Supprimer le Produit',
+    product_delete_confirm: 'Supprimer ce produit et tous ses fournisseurs?',
+    product_name: 'Nom du Produit',
+    product_description: 'Description',
+    product_category: 'Catégorie',
+    product_technical_specs: 'Spécifications Techniques',
+    product_estimated_price: 'Prix Unitaire Estimé',
+    product_quantity: 'Quantité',
+    category_materials: 'Matériaux',
+    category_equipment: 'Équipement',
+    category_services: 'Services',
+    supplier_new: 'Nouveau Fournisseur',
+    supplier_edit: 'Modifier le Fournisseur',
+    supplier_delete: 'Supprimer le Fournisseur',
+    supplier_delete_confirm: 'Supprimer ce fournisseur?',
+    supplier_name: 'Nom du Fournisseur',
+    supplier_contact: 'Personne de Contact',
+    supplier_phone: 'Téléphone',
+    supplier_email: 'Email',
+    supplier_address: 'Adresse',
+    supplier_identified_price: 'Prix Unitaire Identifié',
+    supplier_rank: 'Rang',
+    procurement_estimated_total: 'Budget Estimé',
+    procurement_identified_total: 'Dépenses Identifiées',
+    procurement_budget_overview: 'Aperçu du Budget',
+    procurement_under_budget: 'Sous le Budget',
+    procurement_over_budget: 'Au-dessus du Budget',
+    procurement_no_suppliers: 'Aucun fournisseur lié.',
+    procurement_add_supplier: 'Ajouter un Fournisseur',
+    procurement_best_price: 'Meilleur Prix',
+    procurement_price_comparison: 'Comparaison des Prix',
     // Travel cost
     travel_rate_label: 'Tarif par km',
     travel_cost_formula: 'Distance × Tarif',
@@ -317,6 +483,10 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     ok: 'Ekena',
     required_field: 'Ilaina ity saha ity',
     select_option: 'Misafidy safidy',
+    see_all: 'Jereo daholo',
+    today: 'Androany',
+    hours_short: 'o',
+    no_items: 'Tsy misy entana',
     // Status
     status_planned: 'Voakarina',
     status_in_progress: 'Anaovana',
@@ -325,6 +495,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     status_completed: 'Vitan\'ny',
     status_cancelled: 'Voajanona',
     status_pending: 'Miandry',
+    status_todo: 'Hatao',
+    status_done: 'Vita',
     // Priority
     priority_low: 'Ambany',
     priority_medium: 'Antonony',
@@ -365,6 +537,35 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     activity_delete_confirm: 'Hamafa ity hetsika?',
     activity_linked_goal: 'Mifandray amin\'ny Tanjona',
     activity_no_goal: 'Tsy misy Tanjona',
+    // Tasks (Phase 3)
+    tasks_title: 'Andraikitra',
+    tasks_empty: 'Tsy misy andraikitra. Ampio ny voalohany.',
+    task_new: 'Andraikitra Vaovao',
+    task_edit: 'Hanova Andraikitra',
+    task_delete: 'Hamafa Andraikitra',
+    task_title: 'Lohateny ny Andraikitra',
+    task_description: 'Famaritana',
+    task_status: 'Toetry',
+    task_priority: 'Laharam-pahamehana',
+    task_assignee: 'Tompon\'andraikitra',
+    task_deadline: 'Fe-potoana',
+    task_expected_results: 'Vokatra Andrasana',
+    task_qualitative_observations: 'Fanamarihana Kalitao',
+    task_time_spent: 'Fotoana Lany (ora)',
+    task_add_subtask: 'Manampy Zana-drakitra',
+    task_delete_confirm: 'Hamafa ity andraikitra sy ny zana-drakitra rehetra?',
+    task_parent: 'Andraikitra Reniny',
+    task_subtasks: 'Zana-drakitra',
+    // Focus Dashboard (Phase 3)
+    focus_title: 'Fototry ny Asa',
+    focus_today_tasks: 'Tokony Vita Androany',
+    focus_high_priority: 'Laharam-pahamehana Avo',
+    focus_urgent_deadlines: 'Fe-potoana Maika',
+    focus_completed_today: 'Vita',
+    focus_pending_today: 'Miandry',
+    focus_no_tasks: 'Tsy misy andraikitra. Ankafizo ny andronao!',
+    focus_overdue: 'Lany fotoana',
+    focus_due_today: 'Tokony vita androany',
     // Analytics
     analytics_title: 'Fanadihadiana',
     analytics_total_goals: 'Tanjona Rehetra',
@@ -399,10 +600,46 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     admin_settings: 'Fandrindrana',
     admin_data_management: 'Fitantanana Angona',
     admin_import_instructions: 'Kaopy ary mametraka ny votoatiny JSON avy amin\'ny rakitra tahiry',
-    // Procurement
+    // Procurement (Phase 4)
     procurement_title: 'Fividianana',
     procurement_empty: 'Tsy misy akora fividianana.',
     procurement_coming_soon: 'Modiolin\'ny fividianana — tonga amin\'ny Dingana 3',
+    procurement_products: 'Vokatra',
+    procurement_suppliers: 'Mpamatsy',
+    procurement_budget: 'Tetibola',
+    product_new: 'Vokatra Vaovao',
+    product_edit: 'Hanova Vokatra',
+    product_delete: 'Hamafa Vokatra',
+    product_delete_confirm: 'Hamafa ity vokatra sy ny mpamatsy rehetra?',
+    product_name: 'Anaran\'ny Vokatra',
+    product_description: 'Famaritana',
+    product_category: 'Sokajy',
+    product_technical_specs: 'Torolalana Teknika',
+    product_estimated_price: 'Vidiny Unitera Voakarina',
+    product_quantity: 'Habetsahana',
+    category_materials: 'Akora',
+    category_equipment: 'Fitaovana',
+    category_services: 'Serivisy',
+    supplier_new: 'Mpamatsy Vaovao',
+    supplier_edit: 'Hanova Mpamatsy',
+    supplier_delete: 'Hamafa Mpamatsy',
+    supplier_delete_confirm: 'Hamafa ity mpamatsy?',
+    supplier_name: 'Anaran\'ny Mpamatsy',
+    supplier_contact: 'Olona Fifandraisana',
+    supplier_phone: 'Finday',
+    supplier_email: 'Mailaka',
+    supplier_address: 'Adiresy',
+    supplier_identified_price: 'Vidiny Unitera Hita',
+    supplier_rank: 'Laharana',
+    procurement_estimated_total: 'Tetibola Voakarina',
+    procurement_identified_total: 'Fandaniana Hita',
+    procurement_budget_overview: 'Fijery Tetibola',
+    procurement_under_budget: 'Latsaky ny Tetibola',
+    procurement_over_budget: 'Mihoatra ny Tetibola',
+    procurement_no_suppliers: 'Tsy misy mpamatsy.',
+    procurement_add_supplier: 'Manampy Mpamatsy',
+    procurement_best_price: 'Vidiny Tsara Indrindra',
+    procurement_price_comparison: 'Fampitahana Vidiny',
     // Travel cost
     travel_rate_label: 'Sanda isan\'km',
     travel_cost_formula: 'Lavitra × Sanda',

@@ -15,6 +15,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useApp } from '@/contexts/AppContext';
 import AppHeader from '@/components/AppHeader';
 import StatusBadge from '@/components/StatusBadge';
+import TaskTreeItem from '@/components/TaskTreeItem';
 
 function InfoRow({ icon, label, value }: { icon: string; label: string; value: string }) {
   return (
@@ -53,11 +54,23 @@ function formatDate(dateStr: string): string {
 export default function ActivityDetailScreen() {
   const { t } = useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { activities, getGoalById, deleteActivity, settings } = useApp();
+  const {
+    activities,
+    getGoalById,
+    deleteActivity,
+    settings,
+    getRootTasksForActivity,
+    getTasksForActivity,
+  } = useApp();
 
   const activity = activities.find((a) => a.id === id);
   const linkedGoal = activity ? getGoalById(activity.goalId) : undefined;
   const travelCost = activity ? activity.estimatedDistance * settings.travelRatePerKm : 0;
+
+  const rootTasks = activity ? getRootTasksForActivity(activity.id) : [];
+  const allActivityTasks = activity ? getTasksForActivity(activity.id) : [];
+  const completedTasks = allActivityTasks.filter((t) => t.status === 'completed').length;
+  const totalTasks = allActivityTasks.length;
 
   if (!activity) {
     return (
@@ -164,6 +177,68 @@ export default function ActivityDetailScreen() {
           )}
         </View>
 
+        {/* Task Tree Section */}
+        <View style={styles.taskSection}>
+          <View style={styles.taskHeader}>
+            <View style={styles.taskHeaderLeft}>
+              <Text style={styles.sectionTitle}>{t('tasks_title')}</Text>
+              {totalTasks > 0 && (
+                <View style={styles.taskCount}>
+                  <Text style={styles.taskCountText}>
+                    {completedTasks}/{totalTasks}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <TouchableOpacity
+              style={styles.addTaskBtn}
+              onPress={() =>
+                router.push(`/tasks/new?activityId=${activity.id}` as never)
+              }
+            >
+              <Ionicons name="add" size={16} color={Colors.white} />
+              <Text style={styles.addTaskText}>{t('task_new')}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Task progress bar */}
+          {totalTasks > 0 && (
+            <View style={styles.taskProgressBar}>
+              <View
+                style={[
+                  styles.taskProgressFill,
+                  {
+                    width: `${(completedTasks / totalTasks) * 100}%`,
+                    backgroundColor:
+                      completedTasks === totalTasks
+                        ? Colors.green
+                        : Colors.secondary,
+                  },
+                ]}
+              />
+            </View>
+          )}
+
+          {/* Task tree */}
+          {rootTasks.length > 0 ? (
+            <View style={styles.taskTree}>
+              {rootTasks.map((task) => (
+                <TaskTreeItem
+                  key={task.id}
+                  task={task}
+                  depth={0}
+                  allTasks={allActivityTasks}
+                />
+              ))}
+            </View>
+          ) : (
+            <View style={styles.emptyTasks}>
+              <Ionicons name="list-outline" size={32} color={Colors.border} />
+              <Text style={styles.emptyTasksText}>{t('tasks_empty')}</Text>
+            </View>
+          )}
+        </View>
+
         {/* Delete button */}
         <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
           <Ionicons name="trash-outline" size={16} color={Colors.red} />
@@ -221,6 +296,76 @@ const styles = StyleSheet.create({
     ...Shadows.md,
   },
   cardTitle: { ...Typography.label, color: Colors.textMuted, marginBottom: Spacing.sm },
+
+  // Task section
+  taskSection: {
+    marginTop: Spacing.md,
+  },
+  taskHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.sm,
+  },
+  taskHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  sectionTitle: {
+    ...Typography.h4,
+    color: Colors.textPrimary,
+  },
+  taskCount: {
+    backgroundColor: `${Colors.secondary}20`,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.round,
+  },
+  taskCountText: {
+    ...Typography.caption,
+    color: Colors.secondary,
+    fontWeight: '700',
+  },
+  addTaskBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Colors.secondary,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.md,
+  },
+  addTaskText: {
+    ...Typography.caption,
+    color: Colors.white,
+    fontWeight: '600',
+  },
+  taskProgressBar: {
+    height: 4,
+    backgroundColor: Colors.border,
+    borderRadius: 2,
+    marginBottom: Spacing.sm,
+    overflow: 'hidden',
+  },
+  taskProgressFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  taskTree: {
+    gap: 4,
+  },
+  emptyTasks: {
+    alignItems: 'center',
+    paddingVertical: Spacing.lg,
+    gap: Spacing.sm,
+  },
+  emptyTasksText: {
+    ...Typography.bodySmall,
+    color: Colors.textMuted,
+  },
+
+  // Delete
   deleteBtn: {
     flexDirection: 'row',
     alignItems: 'center',

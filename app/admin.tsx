@@ -233,7 +233,7 @@ export default function AdminScreen() {
         <View style={styles.infoCard}>
           <Ionicons name="business" size={32} color={Colors.secondary} />
           <Text style={styles.infoTitle}>OrgTier Professional Suite</Text>
-          <Text style={styles.infoVersion}>Version 1.0 · Phase 1 & 2</Text>
+          <Text style={styles.infoVersion}>Version 2.0 · Phase 1–4</Text>
           <Text style={styles.infoSub}>Offline-First Organizational Suite</Text>
         </View>
       </ScrollView>

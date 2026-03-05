@@ -4,6 +4,8 @@ import {
   ProjectActivity,
   Task,
   ProcurementItem,
+  ProcurementProduct,
+  Supplier,
   AppSettings,
   AppData,
 } from './types';
@@ -13,6 +15,8 @@ const KEYS = {
   ACTIVITIES: '@orgtier:activities',
   TASKS: '@orgtier:tasks',
   PROCUREMENT: '@orgtier:procurement',
+  PRODUCTS: '@orgtier:products',
+  SUPPLIERS: '@orgtier:suppliers',
   SETTINGS: '@orgtier:settings',
 };
 
@@ -131,16 +135,86 @@ export async function updateTask(updated: Task): Promise<void> {
 
 export async function deleteTask(id: string): Promise<void> {
   const tasks = await loadTasks();
-  await saveTasks(tasks.filter((t) => t.id !== id));
+  // Recursively find all child tasks
+  const idsToDelete = new Set<string>();
+  const collectChildren = (parentId: string) => {
+    idsToDelete.add(parentId);
+    tasks.filter((t) => t.parentTaskId === parentId).forEach((child) => {
+      collectChildren(child.id);
+    });
+  };
+  collectChildren(id);
+  await saveTasks(tasks.filter((t) => !idsToDelete.has(t.id)));
 }
 
-// Procurement
+// Procurement (legacy)
 export async function loadProcurement(): Promise<ProcurementItem[]> {
   return getItem<ProcurementItem[]>(KEYS.PROCUREMENT, []);
 }
 
 export async function saveProcurement(items: ProcurementItem[]): Promise<void> {
   return setItem(KEYS.PROCUREMENT, items);
+}
+
+// Products
+export async function loadProducts(): Promise<ProcurementProduct[]> {
+  return getItem<ProcurementProduct[]>(KEYS.PRODUCTS, []);
+}
+
+export async function saveProducts(products: ProcurementProduct[]): Promise<void> {
+  return setItem(KEYS.PRODUCTS, products);
+}
+
+export async function addProduct(product: ProcurementProduct): Promise<void> {
+  const products = await loadProducts();
+  products.unshift(product);
+  await saveProducts(products);
+}
+
+export async function updateProduct(updated: ProcurementProduct): Promise<void> {
+  const products = await loadProducts();
+  const idx = products.findIndex((p) => p.id === updated.id);
+  if (idx !== -1) {
+    products[idx] = updated;
+    await saveProducts(products);
+  }
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  const products = await loadProducts();
+  await saveProducts(products.filter((p) => p.id !== id));
+  // Also delete associated suppliers
+  const suppliers = await loadSuppliers();
+  await saveSuppliers(suppliers.filter((s) => s.productId !== id));
+}
+
+// Suppliers
+export async function loadSuppliers(): Promise<Supplier[]> {
+  return getItem<Supplier[]>(KEYS.SUPPLIERS, []);
+}
+
+export async function saveSuppliers(suppliers: Supplier[]): Promise<void> {
+  return setItem(KEYS.SUPPLIERS, suppliers);
+}
+
+export async function addSupplier(supplier: Supplier): Promise<void> {
+  const suppliers = await loadSuppliers();
+  suppliers.unshift(supplier);
+  await saveSuppliers(suppliers);
+}
+
+export async function updateSupplier(updated: Supplier): Promise<void> {
+  const suppliers = await loadSuppliers();
+  const idx = suppliers.findIndex((s) => s.id === updated.id);
+  if (idx !== -1) {
+    suppliers[idx] = updated;
+    await saveSuppliers(suppliers);
+  }
+}
+
+export async function deleteSupplier(id: string): Promise<void> {
+  const suppliers = await loadSuppliers();
+  await saveSuppliers(suppliers.filter((s) => s.id !== id));
 }
 
 // Settings
@@ -154,11 +228,13 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
 
 // Full Export / Import
 export async function exportAllData(): Promise<AppData> {
-  const [goals, activities, tasks, procurement, settings] = await Promise.all([
+  const [goals, activities, tasks, procurement, products, suppliers, settings] = await Promise.all([
     loadGoals(),
     loadActivities(),
     loadTasks(),
     loadProcurement(),
+    loadProducts(),
+    loadSuppliers(),
     loadSettings(),
   ]);
   return {
@@ -166,6 +242,8 @@ export async function exportAllData(): Promise<AppData> {
     activities,
     tasks,
     procurement,
+    products,
+    suppliers,
     settings,
     exportedAt: new Date().toISOString(),
   };
@@ -177,6 +255,8 @@ export async function importAllData(data: AppData): Promise<void> {
     saveActivities(data.activities || []),
     saveTasks(data.tasks || []),
     saveProcurement(data.procurement || []),
+    saveProducts(data.products || []),
+    saveSuppliers(data.suppliers || []),
     saveSettings(data.settings || DEFAULT_SETTINGS),
   ]);
 }

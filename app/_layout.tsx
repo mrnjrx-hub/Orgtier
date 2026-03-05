@@ -22,7 +22,10 @@ export default function RootLayout() {
                 <Stack.Screen name="activities/index" />
                 <Stack.Screen name="activities/[id]" />
                 <Stack.Screen name="activities/new" />
-                <Stack.Screen name="procurement" />
+                <Stack.Screen name="tasks/new" />
+                <Stack.Screen name="procurement/index" />
+                <Stack.Screen name="procurement/[id]" />
+                <Stack.Screen name="procurement/new" />
                 <Stack.Screen name="analytics" />
                 <Stack.Screen name="admin" />
               </Stack>

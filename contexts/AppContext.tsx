@@ -10,17 +10,17 @@ import {
   ProjectActivity,
   Task,
   ProcurementItem,
+  ProcurementProduct,
+  Supplier,
   AppSettings,
 } from '@/lib/types';
 import {
   loadGoals,
-  saveGoals,
   loadActivities,
-  saveActivities,
   loadTasks,
-  saveTasks,
   loadProcurement,
-  saveProcurement,
+  loadProducts,
+  loadSuppliers,
   loadSettings,
   saveSettings,
   addGoal as storageAddGoal,
@@ -32,6 +32,12 @@ import {
   addTask as storageAddTask,
   updateTask as storageUpdateTask,
   deleteTask as storageDeleteTask,
+  addProduct as storageAddProduct,
+  updateProduct as storageUpdateProduct,
+  deleteProduct as storageDeleteProduct,
+  addSupplier as storageAddSupplier,
+  updateSupplier as storageUpdateSupplier,
+  deleteSupplier as storageDeleteSupplier,
 } from '@/lib/storage';
 
 interface AppContextValue {
@@ -40,6 +46,8 @@ interface AppContextValue {
   activities: ProjectActivity[];
   tasks: Task[];
   procurement: ProcurementItem[];
+  products: ProcurementProduct[];
+  suppliers: Supplier[];
   settings: AppSettings;
   isLoading: boolean;
 
@@ -58,12 +66,27 @@ interface AppContextValue {
   updateTask: (task: Task) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
 
+  // Products CRUD
+  addProduct: (product: ProcurementProduct) => Promise<void>;
+  updateProduct: (product: ProcurementProduct) => Promise<void>;
+  deleteProduct: (id: string) => Promise<void>;
+
+  // Suppliers CRUD
+  addSupplier: (supplier: Supplier) => Promise<void>;
+  updateSupplier: (supplier: Supplier) => Promise<void>;
+  deleteSupplier: (id: string) => Promise<void>;
+
   // Settings
   updateSettings: (settings: AppSettings) => Promise<void>;
 
   // Helpers
   getGoalById: (id: string) => StrategicGoal | undefined;
   getActivitiesForGoal: (goalId: string) => ProjectActivity[];
+  getTasksForActivity: (activityId: string) => Task[];
+  getSubtasks: (parentTaskId: string) => Task[];
+  getRootTasksForActivity: (activityId: string) => Task[];
+  getSuppliersForProduct: (productId: string) => Supplier[];
+  getBestSupplierForProduct: (productId: string) => Supplier | undefined;
   getGoalProgress: (goalId: string) => number;
   getTotalDistanceForGoal: (goalId: string) => number;
   getTotalCostForGoal: (goalId: string) => number;
@@ -83,6 +106,8 @@ const AppContext = createContext<AppContextValue>({
   activities: [],
   tasks: [],
   procurement: [],
+  products: [],
+  suppliers: [],
   settings: defaultSettings,
   isLoading: true,
   addGoal: async () => {},
@@ -94,9 +119,20 @@ const AppContext = createContext<AppContextValue>({
   addTask: async () => {},
   updateTask: async () => {},
   deleteTask: async () => {},
+  addProduct: async () => {},
+  updateProduct: async () => {},
+  deleteProduct: async () => {},
+  addSupplier: async () => {},
+  updateSupplier: async () => {},
+  deleteSupplier: async () => {},
   updateSettings: async () => {},
   getGoalById: () => undefined,
   getActivitiesForGoal: () => [],
+  getTasksForActivity: () => [],
+  getSubtasks: () => [],
+  getRootTasksForActivity: () => [],
+  getSuppliersForProduct: () => [],
+  getBestSupplierForProduct: () => undefined,
   getGoalProgress: () => 0,
   getTotalDistanceForGoal: () => 0,
   getTotalCostForGoal: () => 0,
@@ -108,23 +144,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [activities, setActivities] = useState<ProjectActivity[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [procurement, setProcurement] = useState<ProcurementItem[]>([]);
+  const [products, setProducts] = useState<ProcurementProduct[]>([]);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [settings, setSettings] = useState<AppSettings>(defaultSettings);
   const [isLoading, setIsLoading] = useState(true);
 
   const reloadData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [g, a, t, p, s] = await Promise.all([
+      const [g, a, t, p, pr, su, s] = await Promise.all([
         loadGoals(),
         loadActivities(),
         loadTasks(),
         loadProcurement(),
+        loadProducts(),
+        loadSuppliers(),
         loadSettings(),
       ]);
       setGoals(g);
       setActivities(a);
       setTasks(t);
       setProcurement(p);
+      setProducts(pr);
+      setSuppliers(su);
       setSettings(s);
     } finally {
       setIsLoading(false);
@@ -181,8 +223,53 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const deleteTask = useCallback(async (id: string) => {
+    // Get all descendant IDs
+    const collectDescendants = (parentId: string, allTasks: Task[]): string[] => {
+      const children = allTasks.filter((t) => t.parentTaskId === parentId);
+      let ids = [parentId];
+      children.forEach((child) => {
+        ids = [...ids, ...collectDescendants(child.id, allTasks)];
+      });
+      return ids;
+    };
     await storageDeleteTask(id);
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    setTasks((prev) => {
+      const idsToRemove = new Set(collectDescendants(id, prev));
+      return prev.filter((t) => !idsToRemove.has(t.id));
+    });
+  }, []);
+
+  // Products
+  const addProduct = useCallback(async (product: ProcurementProduct) => {
+    await storageAddProduct(product);
+    setProducts((prev) => [product, ...prev]);
+  }, []);
+
+  const updateProduct = useCallback(async (product: ProcurementProduct) => {
+    await storageUpdateProduct(product);
+    setProducts((prev) => prev.map((p) => (p.id === product.id ? product : p)));
+  }, []);
+
+  const deleteProduct = useCallback(async (id: string) => {
+    await storageDeleteProduct(id);
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+    setSuppliers((prev) => prev.filter((s) => s.productId !== id));
+  }, []);
+
+  // Suppliers
+  const addSupplier = useCallback(async (supplier: Supplier) => {
+    await storageAddSupplier(supplier);
+    setSuppliers((prev) => [supplier, ...prev]);
+  }, []);
+
+  const updateSupplier = useCallback(async (supplier: Supplier) => {
+    await storageUpdateSupplier(supplier);
+    setSuppliers((prev) => prev.map((s) => (s.id === supplier.id ? supplier : s)));
+  }, []);
+
+  const deleteSupplier = useCallback(async (id: string) => {
+    await storageDeleteSupplier(id);
+    setSuppliers((prev) => prev.filter((s) => s.id !== id));
   }, []);
 
   // Settings
@@ -200,6 +287,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const getActivitiesForGoal = useCallback(
     (goalId: string) => activities.filter((a) => a.goalId === goalId),
     [activities]
+  );
+
+  const getTasksForActivity = useCallback(
+    (activityId: string) => tasks.filter((t) => t.activityId === activityId),
+    [tasks]
+  );
+
+  const getSubtasks = useCallback(
+    (parentTaskId: string) => tasks.filter((t) => t.parentTaskId === parentTaskId),
+    [tasks]
+  );
+
+  const getRootTasksForActivity = useCallback(
+    (activityId: string) =>
+      tasks.filter((t) => t.activityId === activityId && !t.parentTaskId),
+    [tasks]
+  );
+
+  const getSuppliersForProduct = useCallback(
+    (productId: string) => {
+      const productSuppliers = suppliers.filter((s) => s.productId === productId);
+      // Sort by price ascending (price intelligence)
+      return productSuppliers.sort((a, b) => a.identifiedUnitPrice - b.identifiedUnitPrice);
+    },
+    [suppliers]
+  );
+
+  const getBestSupplierForProduct = useCallback(
+    (productId: string) => {
+      const sorted = getSuppliersForProduct(productId);
+      return sorted.length > 0 ? sorted[0] : undefined;
+    },
+    [getSuppliersForProduct]
   );
 
   const getGoalProgress = useCallback(
@@ -248,6 +368,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         activities,
         tasks,
         procurement,
+        products,
+        suppliers,
         settings,
         isLoading,
         addGoal,
@@ -259,9 +381,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         addTask,
         updateTask,
         deleteTask,
+        addProduct,
+        updateProduct,
+        deleteProduct,
+        addSupplier,
+        updateSupplier,
+        deleteSupplier,
         updateSettings,
         getGoalById,
         getActivitiesForGoal,
+        getTasksForActivity,
+        getSubtasks,
+        getRootTasksForActivity,
+        getSuppliersForProduct,
+        getBestSupplierForProduct,
         getGoalProgress,
         getTotalDistanceForGoal,
         getTotalCostForGoal,
