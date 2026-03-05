@@ -16,7 +16,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.anjarha.orgtierpro"
     },
     "web": {
       "bundler": "metro",
@@ -38,6 +39,13 @@
     "experiments": {
       "typedRoutes": true,
       "baseUrl": ""
+    },
+    "owner": "anjarha",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "6cc2fb0d-1184-4220-aa29-c5898ac3719d"
+      }
     }
   }
 }
